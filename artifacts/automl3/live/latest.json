@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-29T13:56:15+00:00",
+  "updated_utc": "2026-11-29T21:36:11+00:00",
   "start": "2026-10-13",
   "schedule": [
     {
@@ -78,13 +78,13 @@
   "current_week": 7,
   "next": {
     "date": "2026-11-29",
-    "draw_type": "midday",
+    "draw_type": "evening",
     "week": 7,
     "k": 300,
     "ranker": "recently_drawn_first",
-    "created_utc": "2026-11-29T00:56:39+00:00",
+    "created_utc": "2026-11-29T21:36:11+00:00",
     "made_before_draw": "True",
-    "ranking_sha256": "0ab263cb025fbc77f63474663b3208df6f5773193084fe09eea7b9956b6f1cce",
+    "ranking_sha256": "a997f3a92cdc9a7be3ad7c692bd4dc18188ee91ba8c467b977666e89a584ffd0",
     "picks": [
       "000",
       "006",
@@ -1761,22 +1761,22 @@
     {
       "week": 7,
       "k": 300,
-      "draws": 10,
-      "hits": 1,
-      "rate": 0.1,
+      "draws": 11,
+      "hits": 2,
+      "rate": 0.18181818181818182,
       "ci95": [
-        0.01787574951572113,
-        0.4041563854975721
+        0.05136660067100063,
+        0.4769861375782448
       ],
       "chance": 0.3,
-      "expected_hits": 3.0,
-      "p_better_than_chance": 0.9717524751
+      "expected_hits": 3.3,
+      "p_better_than_chance": 0.8870099004
     }
   ],
   "overall": {
-    "draws": 93,
-    "hits": 52,
-    "expected_hits": 57.2,
-    "z_vs_chance": -1.2083224720844508
+    "draws": 94,
+    "hits": 53,
+    "expected_hits": 57.5,
+    "z_vs_chance": -1.039785184599261
   }
 }
