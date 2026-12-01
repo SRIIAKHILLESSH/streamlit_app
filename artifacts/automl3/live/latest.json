@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-01T10:03:29+00:00",
+  "updated_utc": "2026-12-01T23:25:28+00:00",
   "start": "2026-10-13",
   "schedule": [
     {
@@ -78,13 +78,13 @@
   "current_week": 8,
   "next": {
     "date": "2026-12-01",
-    "draw_type": "midday",
+    "draw_type": "evening",
     "week": 8,
     "k": 200,
     "ranker": "recently_drawn_first",
-    "created_utc": "2026-12-01T04:29:30+00:00",
+    "created_utc": "2026-12-01T23:25:28+00:00",
     "made_before_draw": "True",
-    "ranking_sha256": "add07214ba5c343cfe7e590f8d77e2091b8a048b88306906b8c81de4cdd9e6de",
+    "ranking_sha256": "722e13e904db9201f6eacf584d90d3bee8e567fa2833b6ec486f1b32e5b47b6f",
     "picks": [
       "006",
       "012",
@@ -1854,12 +1854,26 @@
       "chance": 0.3,
       "expected_hits": 3.9,
       "p_better_than_chance": 0.9363300788754001
+    },
+    {
+      "week": 8,
+      "k": 200,
+      "draws": 1,
+      "hits": 1,
+      "rate": 1.0,
+      "ci95": [
+        0.20654329147389294,
+        1.0
+      ],
+      "chance": 0.2,
+      "expected_hits": 0.2,
+      "p_better_than_chance": 0.2
     }
   ],
   "overall": {
-    "draws": 96,
-    "hits": 53,
-    "expected_hits": 58.1,
-    "z_vs_chance": -1.165428909492527
+    "draws": 97,
+    "hits": 54,
+    "expected_hits": 58.3,
+    "z_vs_chance": -0.9785371510481119
   }
 }
