@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-29T15:11:40+00:00",
+  "updated_utc": "2026-12-06T15:20:54+00:00",
   "validation": {
     "best_candidate": {
       "n": 3652,
@@ -1057,7 +1057,7 @@
         }
       }
     },
-    "seconds": 33.6,
+    "seconds": 33.7,
     "config": {
       "max_depth": 3,
       "learning_rate": 0.1,
