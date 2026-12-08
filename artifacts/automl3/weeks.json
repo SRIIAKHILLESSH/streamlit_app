@@ -662,5 +662,88 @@
       }
     },
     "note": "best of 14 rankers on the same draws, so its back-test rate is optimistic"
+  },
+  "9": {
+    "week": 9,
+    "start": "2026-12-08",
+    "end": "2026-12-14",
+    "k": 100,
+    "ranker": "hot_1000",
+    "selected_utc": "2026-12-08T03:23:29+00:00",
+    "selected_from": "730 draws ending 2026-12-07 evening",
+    "chance_rate": 0.1,
+    "backtest": {
+      "random": {
+        "hits": 79,
+        "n": 730,
+        "rate": 0.10821917808219178
+      },
+      "hot_30": {
+        "hits": 81,
+        "n": 730,
+        "rate": 0.11095890410958904
+      },
+      "hot_100": {
+        "hits": 74,
+        "n": 730,
+        "rate": 0.10136986301369863
+      },
+      "hot_365": {
+        "hits": 75,
+        "n": 730,
+        "rate": 0.10273972602739725
+      },
+      "hot_1000": {
+        "hits": 85,
+        "n": 730,
+        "rate": 0.11643835616438356
+      },
+      "cold_365": {
+        "hits": 58,
+        "n": 730,
+        "rate": 0.07945205479452055
+      },
+      "cold_1000": {
+        "hits": 68,
+        "n": 730,
+        "rate": 0.09315068493150686
+      },
+      "overdue": {
+        "hits": 65,
+        "n": 730,
+        "rate": 0.08904109589041095
+      },
+      "recently_drawn_first": {
+        "hits": 75,
+        "n": 730,
+        "rate": 0.10273972602739725
+      },
+      "skip_last_7": {
+        "hits": 77,
+        "n": 730,
+        "rate": 0.10547945205479452
+      },
+      "skip_last_30": {
+        "hits": 77,
+        "n": 730,
+        "rate": 0.10547945205479452
+      },
+      "digits_hot_100": {
+        "hits": 63,
+        "n": 730,
+        "rate": 0.0863013698630137
+      },
+      "digits_hot_500": {
+        "hits": 74,
+        "n": 730,
+        "rate": 0.10136986301369863
+      },
+      "digits_cold_500": {
+        "hits": 76,
+        "n": 730,
+        "rate": 0.10410958904109589
+      }
+    },
+    "note": "best of 14 rankers on the same draws, so its back-test rate is optimistic"
   }
 }
