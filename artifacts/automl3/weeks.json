@@ -828,5 +828,88 @@
       }
     },
     "note": "best of 14 rankers on the same draws, so its back-test rate is optimistic"
+  },
+  "11": {
+    "week": 11,
+    "start": "2026-12-22",
+    "end": "2026-12-28",
+    "k": 100,
+    "ranker": "hot_1000",
+    "selected_utc": "2026-12-22T01:56:32+00:00",
+    "selected_from": "730 draws ending 2026-12-21 evening",
+    "chance_rate": 0.1,
+    "backtest": {
+      "random": {
+        "hits": 78,
+        "n": 730,
+        "rate": 0.10684931506849316
+      },
+      "hot_30": {
+        "hits": 80,
+        "n": 730,
+        "rate": 0.1095890410958904
+      },
+      "hot_100": {
+        "hits": 74,
+        "n": 730,
+        "rate": 0.10136986301369863
+      },
+      "hot_365": {
+        "hits": 73,
+        "n": 730,
+        "rate": 0.1
+      },
+      "hot_1000": {
+        "hits": 84,
+        "n": 730,
+        "rate": 0.11506849315068493
+      },
+      "cold_365": {
+        "hits": 59,
+        "n": 730,
+        "rate": 0.08082191780821918
+      },
+      "cold_1000": {
+        "hits": 68,
+        "n": 730,
+        "rate": 0.09315068493150686
+      },
+      "overdue": {
+        "hits": 68,
+        "n": 730,
+        "rate": 0.09315068493150686
+      },
+      "recently_drawn_first": {
+        "hits": 75,
+        "n": 730,
+        "rate": 0.10273972602739725
+      },
+      "skip_last_7": {
+        "hits": 76,
+        "n": 730,
+        "rate": 0.10410958904109589
+      },
+      "skip_last_30": {
+        "hits": 76,
+        "n": 730,
+        "rate": 0.10410958904109589
+      },
+      "digits_hot_100": {
+        "hits": 65,
+        "n": 730,
+        "rate": 0.08904109589041095
+      },
+      "digits_hot_500": {
+        "hits": 77,
+        "n": 730,
+        "rate": 0.10547945205479452
+      },
+      "digits_cold_500": {
+        "hits": 76,
+        "n": 730,
+        "rate": 0.10410958904109589
+      }
+    },
+    "note": "best of 14 rankers on the same draws, so its back-test rate is optimistic"
   }
 }
