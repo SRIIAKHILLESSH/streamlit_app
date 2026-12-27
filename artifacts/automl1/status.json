@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-20T11:43:01+00:00",
+  "updated_utc": "2026-12-27T12:46:39+00:00",
   "study": "daily3_xgboost",
-  "data_cutoff": "2026-12-19",
+  "data_cutoff": "2026-12-26",
   "trials_total": 53,
   "trials_complete": 29,
   "trials_pruned": 24,
@@ -45,10 +45,10 @@
       "use_hyp": false,
       "use_meta": false
     },
-    "gain_vs_champion_nats": -0.0010243400530303985,
-    "p_vs_champion": 0.8916950349430259,
-    "gain_vs_uniform_nats": -0.0010243400530303985,
-    "p_vs_uniform": 0.8916950349430259,
+    "gain_vs_champion_nats": -0.0012999601563044901,
+    "p_vs_champion": 0.9402576669966156,
+    "gain_vs_uniform_nats": -0.0012999601563044901,
+    "p_vs_uniform": 0.9402576669966156,
     "rule": "promote only if gain > 0.0005 nats/draw and one-sided paired p < 0.05 vs champion AND vs uniform",
     "promoted": false
   },
@@ -129,6 +129,13 @@
       "trials_this_run": 0,
       "best_value_after": 6.908779621124268,
       "promoted": false
+    },
+    {
+      "started": "2026-12-27T12:44:39+00:00",
+      "finished": "2026-12-27T12:46:39+00:00",
+      "trials_this_run": 0,
+      "best_value_after": 6.908779621124268,
+      "promoted": false
     }
   ],
   "protocol": {
@@ -151,12 +158,12 @@
     "objective": "mean exact-number log loss (uniform 6.9078)"
   },
   "audit": {
-    "draws": 25122,
+    "draws": 25136,
     "first_date": "1984-09-01",
-    "last_date": "2026-12-19",
+    "last_date": "2026-12-26",
     "duplicates_date_drawtype": 0,
     "invalid_numbers": 0,
-    "leading_zero_numbers": 2548,
+    "leading_zero_numbers": 2551,
     "first_draw_by_type": {
       "midday": "1996-12-16",
       "evening": "1984-09-01"
@@ -206,7 +213,7 @@
       "40": 732,
       "41": 730,
       "42": 730,
-      "43": 220
+      "43": 234
     },
     "year_definition": "dataset-year k = [1984-09-01 + (k-1) years, 1984-09-01 + k years); years 1-42 = 1984-09-01..2026-08-31; midday precedes evening on the same date",
     "rule_change_notes": [
