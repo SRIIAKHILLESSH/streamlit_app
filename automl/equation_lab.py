@@ -11,7 +11,7 @@ from scipy.stats import binomtest
 from automl import rise_cycle
 from automl.calendar_formulas import WEEK, calendar_report
 from automl.equation_data import COLUMNS, ROOT, history, features
-from automl.equation_math import calculate, fit, inputs, metrics, passed, predict
+from automl.equation_math import inputs, metrics, passed, replay_formula
 from automl.formula_search import search, SEEDS
 
 DIR = ROOT / "artifacts/automl5"
@@ -46,15 +46,8 @@ def verify_fit(frame, pysr):
 
 
 def apply_model(frame, item, cutoff, week=WEEK):
-    cols = inputs(frame, week)
-    raw, _ = calculate(item["expr"], cols, replay=True)
-    base = np.rint(raw).astype(np.int64) % 1000
-    if cutoff is None:
-        offsets = item["offsets"]
-    else:
-        y = frame.actual.to_numpy(dtype=int)[:cutoff]
-        offsets = fit(base, cols, y, item["kind"])
-    return predict(base, cols, item["kind"], offsets), offsets
+    y_fit = None if cutoff is None else frame.actual.to_numpy(dtype=int)[:cutoff]
+    return replay_formula(item, inputs(frame, week), y_fit)
 
 
 def replay(frame, leader):

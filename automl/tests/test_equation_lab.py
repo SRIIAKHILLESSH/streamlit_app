@@ -69,6 +69,18 @@ class FormulaTests(unittest.TestCase):
         self.assertFalse(schedule(history_log[1:],today)[1])
         self.assertFalse(schedule(history_log[:-1],today)[1])
 
+    def test_calendar_choice_boundaries(self):
+        from automl.calendar_formulas import WEEK
+        from automl.calendar_policy import compare, select_rules
+        candidates = [{"expr":"X", "kind":"none"}, {"expr":"500","kind":"global"}]
+        with self.assertRaises(ValueError):
+            select_rules(features(history(year=2024)), candidates, WEEK)
+        for result in compare(candidates, WEEK).values():
+            self.assertEqual(sum(row["select"]["n"] for row in result["rows"]), 1460)
+            self.assertEqual(sum(row["replay"]["n"] for row in result["rows"]), 1462)
+            self.assertEqual(sum(row["replay"]["hits"] for row in result["rows"]),
+                             result["replay"]["hits"])
+
     def test_evolution_and_rewards(self):
         from automl.formula_search import search
         df = features(history(year=2023))

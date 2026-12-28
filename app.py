@@ -4,7 +4,7 @@ import streamlit as st
 st.set_page_config(page_title="Daily 3 Draw Ledger", page_icon="🎲", layout="wide")
 
 from lib import ui  # noqa: E402
-from views import alldraws, automl1, automl2, automl3, automl4, clusters, coverage, daily_experiment, randomyear, randomfull, graphs, highlow, ledger, missing_draws, models, patterns, tools, top100, weekly  # noqa: E402
+from views import alldraws, automl1, automl2, automl3, automl4, clusters, coverage, daily_experiment, equation_lab, randomyear, randomfull, graphs, highlow, ledger, missing_draws, models, patterns, tools, top100, weekly  # noqa: E402
 
 ui.inject_css()
 
@@ -12,6 +12,7 @@ pages = [
     st.Page(ledger.render, title="Ledger", icon="📒", default=True),
     st.Page(alldraws.render, title="All Draws", icon="📋", url_path="all-draws"),
     st.Page(daily_experiment.render, title="Live experiment", icon="🔬", url_path="live-experiment"),
+    st.Page(equation_lab.render, title="Finding the Equation", icon="🧮", url_path="finding-the-equation"),
     st.Page(missing_draws.render, title="Missing Draws", icon="🧪", url_path="missing-draws"),
     st.Page(top100.render, title="Top 100", icon="📉", url_path="top-100"),
     st.Page(highlow.render, title="High-Low", icon="🔁", url_path="high-low"),

@@ -1,5 +1,6 @@
 # Optional training extras. Install with Python 3.12 on x86_64 Linux.
 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 --only-binary=llama-cpp-python
-llama-cpp-python==0.3.38
+llama-cpp-python==0.3.22 ; sys_platform == 'win32'
+llama-cpp-python==0.3.38 ; sys_platform != 'win32'
 huggingface-hub==1.33.0

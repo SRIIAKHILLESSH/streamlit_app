@@ -96,5 +96,12 @@ def assess(expr, kind, cols, y_fit):
     return predict(base, cols, kind, offsets), offsets, size
 
 
+def replay_formula(item, cols, y_fit):
+    raw, _ = calculate(item["expr"], cols, replay=True)
+    base = np.rint(raw).astype(np.int64) % 1000
+    offsets = item["offsets"] if y_fit is None else fit(base, cols, y_fit, item["kind"])
+    return predict(base, cols, item["kind"], offsets), offsets
+
+
 def passed(stats):
     return stats["exact"] >= .8 and stats["score"] >= .8

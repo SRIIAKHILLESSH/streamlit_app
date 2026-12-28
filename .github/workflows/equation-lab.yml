@@ -85,8 +85,10 @@ jobs:
         run: |
           if [[ "${{ steps.plan.outputs.replay }}" == yes ]]; then
             python -m automl.equation_lab --llm --output /tmp/recheck
+            python -c "from pathlib import Path; from automl.calendar_policy import build; build(Path('/tmp/recheck'))"
           else
             python -m automl.equation_lab --llm
+            python -m automl.calendar_policy
           fi
       - name: Publish one result per UTC day
         if: steps.plan.outputs.replay != 'yes'
