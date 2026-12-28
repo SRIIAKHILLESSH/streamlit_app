@@ -1,0 +1,59 @@
+name: Daily 3 experiment
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Start eight minutes after each draw, then check every 20 minutes for two hours.
+    - cron: "7,27,47 13,14 * * *"
+      timezone: America/New_York
+    - cron: "7 15 * * *"
+      timezone: America/New_York
+    - cron: "37,57 19 * * *"
+      timezone: America/New_York
+    - cron: "17,37,57 20 * * *"
+      timezone: America/New_York
+    - cron: "17,37 21 * * *"
+      timezone: America/New_York
+    # Catch late results overnight.
+    - cron: "17 3 * * *"
+      timezone: America/New_York
+
+permissions:
+  contents: write
+
+concurrency:
+  group: automl-artifacts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Read the latest branch tip after waiting for other artifact jobs.
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install pandas numpy scipy requests beautifulsoup4
+      - run: python -m automl.daily_experiment --refresh
+      - name: Publish changed Daily 3 results and experiment files
+        shell: bash
+        run: |
+          git add -- data/daily3.csv
+          if [[ -d artifacts/daily_experiment ]]; then
+            git add -- artifacts/daily_experiment
+          fi
+          if git diff --cached --quiet; then
+            echo "No Daily 3 changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh Daily 3 results and experiment"
+          # If the branch moved, fail safely. The next poll starts with fresh data.
+          git push origin "HEAD:$GITHUB_REF"
