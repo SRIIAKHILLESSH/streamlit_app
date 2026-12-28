@@ -1,0 +1,2 @@
+# Optional offline equation discovery. Use a separate venv and Julia 1.11.
+pysr==2.7.3

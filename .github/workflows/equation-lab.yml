@@ -1,0 +1,100 @@
+name: Daily 3 equation search
+
+on:
+  workflow_dispatch:
+    inputs:
+      refresh_julia:
+        description: Refresh PySR seeds before searching
+        type: boolean
+        default: false
+  schedule:
+    - cron: "7 0 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily3-equations
+  cancel-in-progress: false
+
+jobs:
+  search:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '90'
+      JULIA_NUM_PRECOMPILE_TASKS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/funsearch
+          ref: cc53f274237d7ab05c19df939edbc1f9616a7c19
+          path: funsearch
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            automl/llm-requirements.txt
+            automl/symbolic-requirements.txt
+      - name: Install search dependencies
+        run: |
+          python -m pip install numpy pandas scipy absl-py
+          python -m pip install -r automl/llm-requirements.txt
+      - name: Check split, cycle, interpreter, rewards and embargo
+        run: python -m unittest automl.tests.test_equation_lab -v
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: formula-qwen-ebb2015119c907b064c512bf053e945850b5875f
+      - name: Determine today's run
+        id: plan
+        run: |
+          mkdir -p artifacts/automl5
+          today=$(date -u +%F)
+          if grep -q "\"date\":\"$today\"" artifacts/automl5/history.jsonl 2>/dev/null; then
+            echo "replay=yes" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ ! -s artifacts/automl5/pysr.json || $(date -u +%u) == 1 && "${{ github.event_name }}" == schedule || "${{ inputs.refresh_julia }}" == true ]]; then
+            echo "julia=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: julia-actions/setup-julia@v2
+        if: steps.plan.outputs.julia == 'yes'
+        with:
+          version: "1.11"
+      - uses: actions/cache@v4
+        if: steps.plan.outputs.julia == 'yes'
+        with:
+          path: ~/.julia
+          key: julia-1.11-${{ hashFiles('automl/symbolic-requirements.txt') }}
+      - name: Refresh Julia symbolic regression on Mondays
+        if: steps.plan.outputs.julia == 'yes'
+        run: |
+          python -c "from automl.equation_data import export_fit; export_fit('/tmp/fit.csv')"
+          python -m venv /tmp/pysr
+          /tmp/pysr/bin/python -m pip install -r automl/symbolic-requirements.txt
+          /tmp/pysr/bin/python -m automl.symbolic_seed --input /tmp/fit.csv --output /tmp/pysr.json --seed "$(date -u +%Y%m%d)"
+          cp /tmp/pysr.json artifacts/automl5/pysr.json
+      - name: Evolve candidates with FunSearch and local Qwen inference
+        run: |
+          if [[ "${{ steps.plan.outputs.replay }}" == yes ]]; then
+            python -m automl.equation_lab --llm --output /tmp/recheck
+          else
+            python -m automl.equation_lab --llm
+          fi
+      - name: Publish one result per UTC day
+        if: steps.plan.outputs.replay != 'yes'
+        run: |
+          git add -- artifacts/automl5
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record daily equation search and historical replay"
+          git pull --rebase origin main
+          git push origin HEAD:main
