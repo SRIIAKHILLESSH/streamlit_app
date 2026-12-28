@@ -1,0 +1,64 @@
+{
+  "equations": [
+    "500.5",
+    "484.3892 / cos(-0.41577512 / (484.3892 / (484.3892 / (S + abs(-1.2254305)))))",
+    "Y",
+    "X - L14",
+    "X - L14 - M",
+    "abs(X) - L14 - D",
+    "X - abs(M) - L14 - M"
+  ],
+  "seed": 20261228,
+  "pysr_version": "2.7.3",
+  "julia_version": "1.11.9",
+  "training_rows": 8746,
+  "training_sha256": "4e190f2d2bcb97462f2a2a61b7bbdd973410350020db089a5f97c78610520bf2",
+  "search": {
+    "niterations": 12,
+    "populations": 6,
+    "population_size": 30,
+    "ncycles_per_iteration": 80,
+    "maxsize": 17,
+    "binary_operators": [
+      "+",
+      "-",
+      "*",
+      "/"
+    ],
+    "unary_operators": [
+      "sin",
+      "cos",
+      "abs"
+    ],
+    "parallelism": "serial",
+    "deterministic": true,
+    "precision": 32,
+    "batching": true,
+    "batch_size": 256,
+    "timeout_in_seconds": 120,
+    "temp_equation_file": true,
+    "progress": false,
+    "verbosity": 0
+  },
+  "runs": [
+    {
+      "loss": "squared",
+      "seed": 20261228,
+      "equations": [
+        "500.5",
+        "484.3892 / cos(-0.41577512 / (484.3892 / (484.3892 / (S + abs(-1.2254305)))))"
+      ]
+    },
+    {
+      "loss": "circular",
+      "seed": 20261229,
+      "equations": [
+        "Y",
+        "X - L14",
+        "X - L14 - M",
+        "abs(X) - L14 - D",
+        "X - abs(M) - L14 - M"
+      ]
+    }
+  ]
+}
