@@ -1,6 +1,8 @@
 streamlit>=1.50
 plotly>=6.0
 pandas>=2.2
+# ZoneInfo needs US Eastern draw deadlines even on hosts without an IANA database.
+tzdata
 numpy>=2.0
 scipy>=1.13
 requests>=2.32

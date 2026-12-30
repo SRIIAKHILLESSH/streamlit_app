@@ -206,6 +206,24 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(len(self.update(history())), 3)
         self.assertEqual(legacy.read_text(encoding="utf8"), "{}")
 
+    def test_published_expansions_match_original_evidence_and_scores(self):
+        archive = experiment.load_archive()
+        originals = {experiment.forecast_key(r)[:3]: r for r in archive
+                     if experiment.pool_size(r) == 100}
+        expanded = [r for r in archive if "expanded_from" in r]
+        self.assertTrue(expanded)
+        for row in expanded:
+            original = originals[experiment.forecast_key(row)[:3]]
+            self.assertEqual(row["expanded_from"], original["created"])
+            for field in ("cutoff", "source", "previous", "pairs", "links"):
+                self.assertEqual(row[field], original[field])
+            self.assertEqual(row["picks"][:100], original["picks"])
+            order = experiment.ranking(row)
+            self.assertEqual(row["picks"], [f"{n:03d}" for n in order[:500]])
+            scores, terms = experiment.explain(row)
+            self.assertEqual(terms.shape, (1000, 6))
+            self.assertTrue(all(scores[i] >= scores[j] - 1e-13 for i, j in zip(order, order[1:])))
+
     def test_goal_counts_only_nightly_and_persists(self):
         scores = [{"stage": "nightly", "pool_size": 500, "hit": int(i < 584),
                    "session": "midday" if i % 2 == 0 else "evening",
