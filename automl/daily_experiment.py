@@ -12,7 +12,13 @@ from automl import common as c
 from automl.calendar_checks import calendar_report, holiday_flags
 
 OUT = c.ARTIFACTS / "daily_experiment"
-VERSION = "pairs-links-1"
+VERSION = "pairs-links-2"
+LEGACY_VERSION = "pairs-links-1"
+POOL_SIZE = 500
+LEGACY_SIZE = 100
+FORECAST_FILES = {LEGACY_SIZE: "forecasts.jsonl", POOL_SIZE: "forecasts500.jsonl"}
+SCORE_FILES = {LEGACY_SIZE: "scores.csv", POOL_SIZE: "scores500.csv"}
+GOAL_FILE = "goal-500.json"
 MIN_DRAWS = 730
 GOAL = 0.80
 DIGITS = np.arange(1000)[:, None] // [100, 10, 1] % 10
@@ -48,13 +54,11 @@ def fit(s, day, session, stage):
     for j, digit in enumerate(DIGITS[int(last.n)]):
         x = values[matched][past[:,j] == digit]
         links.append(np.bincount(DIGITS[x,j],minlength=10).tolist())
-    record = dict(version=VERSION, date=day, session=session, stage=stage,
+    record = dict(version=VERSION, pool_size=POOL_SIZE, date=day, session=session, stage=stage,
                   cutoff=last.date, source=last.draw_type, previous=last.number,
                   trained=len(s), pairs=pairs, links=links,
                   holiday=bool(holiday_flags([day])[0]))
-    scores, _ = explain(record)
-    ranking = np.argsort(-scores,kind="stable")
-    record["picks"] = [f"{n:03d}" for n in ranking[:100]]
+    record["picks"] = ranked_picks(record, POOL_SIZE)
     return record
 
 
@@ -69,32 +73,66 @@ def explain(record):
     return terms.mean(axis=1), terms
 
 
+def ranking(record):
+    if record["version"] == LEGACY_VERSION:
+        return np.argsort(-explain(record)[0], kind="stable")
+    # The six denominators are constant across candidates. Sorting by the
+    # product of smoothed counts gives the same order as the mean log ratio,
+    # with exact ties even when log() differs slightly between platforms.
+    products = np.ones(1000,dtype=object)
+    for (j,k),counts in zip(PAIRS,record["pairs"]):
+        products *= np.asarray(counts)[10*DIGITS[:,j]+DIGITS[:,k]]+1
+    for j,counts in enumerate(record["links"]):
+        products *= np.asarray(counts)[DIGITS[:,j]]+10
+    return np.argsort(-products,kind="stable")
+
+
+def ranked_picks(record, size):
+    return [f"{n:03d}" for n in ranking(record)[:size]]
+
+
+def pool_size(record):
+    # Legacy forecasts and their original scores had no pool_size column.
+    return int(record.get("pool_size", LEGACY_SIZE))
+
+
+def forecast_key(record):
+    return record["date"], record["session"], record["stage"], pool_size(record)
+
+
 def load_archive(out=OUT):
-    path = out/"forecasts.jsonl"
+    return [row for size, name in FORECAST_FILES.items() for row in _load_records(out/name, size)]
+
+
+def _load_records(path, file_size):
     if not path.exists():
         return []
     seen, rows = set(), []
     for line in path.read_text(encoding="utf8").splitlines():
         r = json.loads(line)
-        key = r["date"], r["session"], r["stage"]
+        key = forecast_key(r)
         if key in seen or dt.datetime.fromisoformat(r["created"]) >= c.draw_time_utc(*key[:2]):
             raise ValueError(f"Duplicate or late forecast {key}")
-        if len(set(r["picks"])) != 100 or len(r["picks"]) != 100:
-            raise ValueError("Invalid pool")
+        size = {LEGACY_VERSION: LEGACY_SIZE, VERSION: POOL_SIZE}.get(r["version"])
+        if (size != file_size or key[3] != size or len(r["picks"]) != size or len(set(r["picks"])) != size
+                or any(len(x)!=3 or not x.isascii() or not x.isdigit() for x in r["picks"])):
+            raise ValueError(f"Invalid pool for {key}")
         seen.add(key)
         rows.append(r)
     return rows
 
 
 def read_scores(out=OUT):
-    if not (out/"scores.csv").exists():
-        return []
-    with (out/"scores.csv").open(encoding="utf8",newline="") as f:
-        return list(csv.DictReader(f))
+    scores = []
+    for size, name in SCORE_FILES.items():
+        if (out/name).exists():
+            with (out/name).open(encoding="utf8",newline="") as f:
+                scores.extend(dict(row, pool_size=size) for row in csv.DictReader(f))
+    return sorted(scores, key=lambda row: row["scored"])
 
 
 def achieved(scores):
-    primary = [r for r in scores if r["stage"] == PRIMARY]
+    primary = [r for r in scores if r["stage"] == PRIMARY and pool_size(r) == POOL_SIZE]
     return len(primary) >= MIN_DRAWS and sum(int(r["hit"]) for r in primary) >= GOAL*len(primary)
 
 
@@ -113,10 +151,10 @@ def update(s, out=OUT, clock=lambda: dt.datetime.now(UTC)):
     out.mkdir(exist_ok=True,parents=True)
     archive = load_archive(out)
     scores = read_scores(out)
-    keyed = {(r['date'],r['session'],r['stage']):r for r in scores}
+    keyed = {forecast_key(r):r for r in scores}
     known = {(r.date,r.draw_type):r.number for r in s.itertuples(index=False)}
     for r in archive:
-        key = r["date"],r["session"],r["stage"]
+        key = forecast_key(r)
         truth = known.get(key[:2])
         if not truth:
             continue
@@ -127,36 +165,50 @@ def update(s, out=OUT, clock=lambda: dt.datetime.now(UTC)):
         rank = r["picks"].index(truth)+1 if truth in r["picks"] else ""
         outcome = dict(date=key[0],session=key[1],stage=key[2],created=r["created"],actual=truth,
                        hit=int(bool(rank)),rank=rank,scored=now.isoformat())
-        with (out/"scores.csv").open("a",encoding="utf8",newline="") as f:
+        with (out/SCORE_FILES[key[3]]).open("a",encoding="utf8",newline="") as f:
             writer=csv.DictWriter(f,fieldnames=outcome.keys())
             if not f.tell():
                 writer.writeheader()
             writer.writerow(outcome)
-        scores.append(outcome)
+        scores.append(dict(outcome,pool_size=key[3]))
         print("Scored",key,truth,rank or "miss")
-    if achieved(scores) or (out/"goal.json").exists():
-        if not (out/"goal.json").exists():
-            (out/"goal.json").write_text(json.dumps(dict(paused=now.isoformat(),threshold=GOAL,
+    if achieved(scores) or (out/GOAL_FILE).exists():
+        if not (out/GOAL_FILE).exists():
+            (out/GOAL_FILE).write_text(json.dumps(dict(paused=now.isoformat(),threshold=GOAL,pool_size=POOL_SIZE,
                 minimum=MIN_DRAWS)),encoding="utf8")
         print("Goal reached. New training is paused.")
         return []
-    existing = {(r["date"],r["session"],r["stage"]) for r in archive}
+    existing = {forecast_key(r) for r in archive}
+    # Only extend still-open lists. Never use a later result to rebuild the
+    # original fit, and never backdate the larger pool to the smaller one.
+    pending = {forecast_key(r)[:3]: r for r in archive
+               if pool_size(r)==LEGACY_SIZE and forecast_key(r) not in keyed
+               and (*forecast_key(r)[:3],POOL_SIZE) not in existing
+               and now < c.draw_time_utc(r["date"],r["session"])-dt.timedelta(minutes=2)}
     created = []
-    for day,session,stage in targets(last.date,last.draw_type):
-        if (day,session,stage) in existing or (day,session) in known:
+    requests = dict.fromkeys([*targets(last.date,last.draw_type), *pending])
+    for day,session,stage in requests:
+        if (day,session,stage,POOL_SIZE) in existing or (day,session) in known:
             continue
         limit = c.draw_time_utc(day,session) - dt.timedelta(minutes=2)
         if clock() >= limit:
             continue
-        r = fit(s,day,session,stage)
+        original = pending.get((day,session,stage))
+        if original is None:
+            r = fit(s,day,session,stage)
+        else:
+            r = dict(original, version=VERSION, pool_size=POOL_SIZE, expanded_from=original["created"])
+            r["picks"] = ranked_picks(r, POOL_SIZE)
+            if r["picks"][:LEGACY_SIZE] != original["picks"]:
+                raise ValueError("The saved Top 100 disagrees with its original model")
         stamp = clock()
         if stamp >= limit:
             continue
         r["created"] = stamp.isoformat()
-        with (out/"forecasts.jsonl").open("a",encoding="utf8",newline="") as f:
+        with (out/FORECAST_FILES[POOL_SIZE]).open("a",encoding="utf8",newline="") as f:
             f.write(json.dumps(r,separators=(",",":"))+"\n")
         created.append(r)
-        print("Saved",day,session,stage,"after",last.date,last.draw_type,last.number)
+        print("Saved",day,session,stage,"Top",POOL_SIZE,"after",r["cutoff"],r["source"],r["previous"])
     if created:
         report = calendar_report(s)
         report.update(cutoff=last.date,source=last.draw_type,draws=len(s))

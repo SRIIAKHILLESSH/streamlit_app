@@ -11,7 +11,7 @@ ui.inject_css()
 pages = [
     st.Page(ledger.render, title="Ledger", icon="📒", default=True),
     st.Page(alldraws.render, title="All Draws", icon="📋", url_path="all-draws"),
-    st.Page(daily_experiment.render, title="Live experiment", icon="🔬", url_path="live-experiment"),
+    st.Page(daily_experiment.render, title="Live experiment · 500", icon="🔬", url_path="live-experiment"),
     st.Page(equation_lab.render, title="Finding the Equation", icon="🧮", url_path="finding-the-equation"),
     st.Page(factor_lab.render, title="AutoML 6 · 100 factors", icon="📊", url_path="automl-6"),
     st.Page(missing_draws.render, title="Missing Draws", icon="🧪", url_path="missing-draws"),
