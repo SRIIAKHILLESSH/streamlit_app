@@ -7,6 +7,7 @@ Michigan Lottery Daily 3 and Daily 4 history, from 1984 to today, as an interact
 | Ledger | Latest results for both games, a timeline you can browse, and prime/even/odd and range charts |
 | Live experiment | Automated Daily 3 Top 100 rankings, digit evidence on hover, separate forward scores and calendar checks |
 | Finding the Equation | Daily symbolic search, exact-match replays, calendar tests and rise-and-reset runs with chance comparisons |
+| AutoML 6 | [100 Daily 3 factors](automl/FACTORS.md), seven-day checks, a number inspector and historical Top 100 results |
 | Missing Draws | Reveal hidden Daily 3 results and compare two models against chance across rolling ten-year training windows |
 | Top 100 | Eight methods compared on 730 draws, frozen 2027 lists and forward scoring |
 | High-Low | After each 900–999 draw: does a 000–099 follow within 7 draws? Green/red table, charts, a forward test, and a green-vs-red comparison |

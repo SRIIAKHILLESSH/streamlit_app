@@ -1,0 +1,40 @@
+name: Daily 3 factor checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 0 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily3-factor-checks
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install numpy pandas scipy
+      - name: Fit through 2023 and check 100 hypotheses on 2024 and 2025
+        run: python -m automl.factor_lab
+      - name: Check calendar windows, ties, frozen weights and date limits
+        run: python -m unittest automl.tests.test_factor_lab -v
+      - name: Publish only changes to the factor report
+        run: |
+          git add -- artifacts/automl6
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the Daily 3 factor report"
+          git pull --rebase origin main
+          git push origin HEAD:main
