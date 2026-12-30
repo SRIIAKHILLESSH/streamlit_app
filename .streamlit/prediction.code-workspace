@@ -1,0 +1,29 @@
+{
+	"folders": [
+		{
+			"path": "../../prediction"
+		},
+		{
+			"path": "../.github"
+		},
+		{
+			"path": "."
+		},
+		{
+			"path": "../.venv"
+		},
+		{
+			"path": "../data"
+		},
+		{
+			"path": "../lib"
+		},
+		{
+			"path": "../scripts"
+		},
+		{
+			"path": "../views"
+		}
+	],
+	"settings": {}
+}

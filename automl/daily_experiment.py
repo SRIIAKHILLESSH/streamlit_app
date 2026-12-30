@@ -35,8 +35,8 @@ def targets(source_day, source_session):
     return [(tomorrow, "midday", PRIMARY), (tomorrow, "evening", PRIMARY)]
 
 
-def fit(s, day, session, stage):
-    """All available draws. Exact prior date/session joins avoid assuming two draws on old dates."""
+def position_counts(s, day, session):
+    """Match the source date and session exactly, including years with missing sessions."""
     last = s.iloc[-1]
     target = s[s.draw_type == session]
     source = s[s.draw_type == last.draw_type]
@@ -47,13 +47,21 @@ def fit(s, day, session, stage):
     matched = lag.notna().to_numpy()
     values = target.n.to_numpy()
     past = DIGITS[lag.to_numpy()[matched].astype(int)]
-    pairs, links = [], []
-    for a, b in PAIRS:
-        key = 10*DIGITS[values,a]+DIGITS[values,b]
-        pairs.append(np.bincount(key,minlength=100).tolist())
+    links = []
     for j, digit in enumerate(DIGITS[int(last.n)]):
         x = values[matched][past[:,j] == digit]
         links.append(np.bincount(DIGITS[x,j],minlength=10).tolist())
+    return links
+
+
+def fit(s, day, session, stage):
+    last = s.iloc[-1]
+    links = position_counts(s, day, session)
+    values = s.loc[s.draw_type == session, "n"].to_numpy()
+    pairs = []
+    for a, b in PAIRS:
+        key = 10*DIGITS[values,a]+DIGITS[values,b]
+        pairs.append(np.bincount(key,minlength=100).tolist())
     record = dict(version=VERSION, pool_size=POOL_SIZE, date=day, session=session, stage=stage,
                   cutoff=last.date, source=last.draw_type, previous=last.number,
                   trained=len(s), pairs=pairs, links=links,
@@ -136,11 +144,10 @@ def achieved(scores):
     return len(primary) >= MIN_DRAWS and sum(int(r["hit"]) for r in primary) >= GOAL*len(primary)
 
 
-def update(s, out=OUT, clock=lambda: dt.datetime.now(UTC)):
+def validate_stream(s, now):
     if s.empty or s.duplicated(["date","draw_type"]).any() or not s.number.str.fullmatch("[0-9]{3}").all():
         raise ValueError("Invalid or duplicate draw")
     last = s.iloc[-1]
-    now = clock()
     if not s.draw_type.isin(c.SESSIONS).all() or not (s.n == s.number.astype(int)).all():
         raise ValueError("Invalid session or number")
     slots = pd.to_datetime(s.date) + pd.to_timedelta(s.draw_type.map(c.SESSIONS),unit="h")
@@ -148,6 +155,12 @@ def update(s, out=OUT, clock=lambda: dt.datetime.now(UTC)):
         raise ValueError("Unsorted draws")
     if c.draw_time_utc(last.date,last.draw_type) >= now:
         raise ValueError("Unposted future draw in training set")
+
+
+def update(s, out=OUT, clock=lambda: dt.datetime.now(UTC)):
+    now = clock()
+    validate_stream(s, now)
+    last = s.iloc[-1]
     out.mkdir(exist_ok=True,parents=True)
     archive = load_archive(out)
     scores = read_scores(out)
@@ -225,7 +238,10 @@ def main():
     if args.refresh:
         from automl.daily_feed import refresh
         print("New feed results:", refresh(c.DATA_CSV,dt.datetime.now(UTC)))
-    update(c.load_stream())
+    from automl import wheel
+    stream = c.load_stream()
+    update(stream)
+    wheel.update(stream)
 
 
 if __name__ == "__main__":
